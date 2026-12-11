@@ -6,6 +6,8 @@ disk, and MCP built in so AI agents work the same list you do.
 ![License](https://img.shields.io/badge/license-personal%20use-blue)
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 
+![A board in Intentio Tasks, with tasks across To Do, Doing and Done](docs/screenshots/board.png)
+
 ## What it is
 
 - **Capture in one keystroke.** Any key focuses the box, Enter saves. A task needs a title and
@@ -82,6 +84,8 @@ inflate:
 - **Daily goal** — focus sessions today against a target of four.
 - **Points** — the impact of everything finished. Unscored work counts modestly rather than not
   at all.
+
+![The Flow view, showing the streak, the daily goal, where the time went and the last ten working days](docs/screenshots/flow.png)
 
 ## Where your data lives
 
