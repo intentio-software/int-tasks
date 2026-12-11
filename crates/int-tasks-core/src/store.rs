@@ -1164,30 +1164,30 @@ mod tests {
     #[test]
     fn capturing_a_typed_line_files_it() {
         let store = temp_store("capture-markers");
-        let task = store.capture("(stm) [chore] clean up the front end login page", None, "2026-08-28").unwrap();
+        let task = store.capture("(acme) [chore] clean up the front end login page", None, "2026-08-28").unwrap();
         assert_eq!(task.title, "clean up the front end login page");
-        assert_eq!(task.project.as_deref(), Some("stm"));
+        assert_eq!(task.project.as_deref(), Some("acme"));
         assert_eq!(task.tags, vec!["chore"]);
 
         // And it is what was actually written, not just what was returned.
         let stored = store.read().unwrap();
         let found = stored.tasks.iter().find(|t| t.id == task.id).expect("stored");
-        assert_eq!(found.project.as_deref(), Some("stm"));
+        assert_eq!(found.project.as_deref(), Some("acme"));
     }
 
     #[test]
     fn capturing_an_owner_and_a_due_date_files_them() {
         let store = temp_store("capture-owner");
         let task = store
-            .capture("(stm) [chore] clean up the login page @vernon due:2026-09-01", None, "2026-08-28")
+            .capture("(acme) [chore] clean up the login page @sam due:2026-09-01", None, "2026-08-28")
             .unwrap();
         assert_eq!(task.title, "clean up the login page");
-        assert_eq!(task.assignee.as_deref(), Some("vernon"));
+        assert_eq!(task.assignee.as_deref(), Some("sam"));
         assert_eq!(task.due.as_deref(), Some("2026-09-01"));
 
         let stored = store.read().unwrap();
         let found = stored.tasks.iter().find(|t| t.id == task.id).expect("stored");
-        assert_eq!(found.assignee.as_deref(), Some("vernon"));
+        assert_eq!(found.assignee.as_deref(), Some("sam"));
         assert_eq!(found.due.as_deref(), Some("2026-09-01"));
     }
 

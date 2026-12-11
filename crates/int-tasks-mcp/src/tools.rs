@@ -89,7 +89,7 @@ impl ToolProvider for TaskTools {
                 "Capture a task. Only a title is required — omit anything the user did not specify rather than guessing. Lands in the first list of the first board unless a list is given.",
                 Self::object(
                     json!({
-                        "title": {"type": "string", "description": "What needs doing. A leading `(project)` and `[tag]` are read out of it — `(stm) [chore] clean up the login page` files the task under project `stm`, tagged `chore`. Explicit project/tags arguments win over the title."},
+                        "title": {"type": "string", "description": "What needs doing. A leading `(project)` and `[tag]` are read out of it — `(acme) [chore] clean up the login page` files the task under project `acme`, tagged `chore`. Explicit project/tags arguments win over the title."},
                         "notes": {"type": "string", "description": "Longer detail, if the user gave any."},
                         "list_id": {"type": "string", "description": "List to file it under. Omit for the default inbox list."},
                         "due": {"type": "string", "description": "`YYYY-MM-DD`, or `today` / `tomorrow`."},
@@ -812,9 +812,9 @@ mod tests {
     #[test]
     fn an_agent_gets_the_same_reading_of_a_typed_line() {
         let mut t = tools("capture-markers");
-        let added = call(&mut t, "add_task", json!({"title": "(stm) [chore] clean up the login page"}));
+        let added = call(&mut t, "add_task", json!({"title": "(acme) [chore] clean up the login page"}));
         assert_eq!(added["added"]["title"], "clean up the login page");
-        assert_eq!(added["added"]["project"], "stm");
+        assert_eq!(added["added"]["project"], "acme");
         assert_eq!(added["added"]["tags"], json!(["chore"]));
     }
 
@@ -823,10 +823,10 @@ mod tests {
         // An agent told which project to use was told for a reason.
         let mut t = tools("capture-override");
         let added = call(&mut t, "add_task", json!({
-            "title": "(stm) ship the thing", "project": "acme"
+            "title": "(acme) ship the thing", "project": "beta"
         }));
         assert_eq!(added["added"]["title"], "ship the thing");
-        assert_eq!(added["added"]["project"], "acme");
+        assert_eq!(added["added"]["project"], "beta");
     }
 
     #[test]

@@ -104,7 +104,7 @@ export class AppComponent implements OnInit, OnDestroy {
     {
       title: "Capture",
       shortcuts: [
-        { keys: "(project)", does: "File it under a client, e.g. (stm)" },
+        { keys: "(project)", does: "File it under a client, e.g. (acme)" },
         { keys: "(client/code)", does: "And a project within it, e.g. (dbc/dfm)" },
         { keys: "[tag]", does: "Label it" },
         { keys: "@name", does: "Give it to a colleague" },

@@ -6,7 +6,7 @@
 //! intentio-tasks/
 //!   max/      tasks.jsonl · sessions.jsonl · meta.json
 //!   mathew/   …
-//!   vernon/   …
+//!   sam/   …
 //! ```
 //!
 //! Members are found by looking at the siblings of your own store, so there is
@@ -271,11 +271,11 @@ mod tests {
     #[test]
     fn a_team_is_the_folders_beside_your_own() {
         let root = team("basic");
-        for who in ["max", "mathew", "vernon"] {
+        for who in ["max", "mathew", "sam"] {
             Store::open(root.join(who)).unwrap();
         }
         let found = members(&root.join("max"));
-        assert_eq!(found.iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), vec!["mathew", "max", "vernon"]);
+        assert_eq!(found.iter().map(|m| m.name.as_str()).collect::<Vec<_>>(), vec!["mathew", "max", "sam"]);
         assert_eq!(found.iter().filter(|m| m.is_me).count(), 1);
         assert!(found.iter().find(|m| m.name == "max").unwrap().is_me);
     }
@@ -309,10 +309,10 @@ mod tests {
         let theirs = Store::open(root.join("mathew")).unwrap();
 
         let member = Member { name: "mathew".into(), root: root.join("mathew"), is_me: false };
-        let task = assign(&member, "(stm) review the migration plan", "max", "2026-08-28").unwrap();
+        let task = assign(&member, "(acme) review the migration plan", "max", "2026-08-28").unwrap();
 
         assert_eq!(task.title, "review the migration plan", "the line is read as usual");
-        assert_eq!(task.project.as_deref(), Some("stm"));
+        assert_eq!(task.project.as_deref(), Some("acme"));
         assert_eq!(task.assigned_by.as_deref(), Some("max"));
         assert_eq!(task.assignee.as_deref(), Some("mathew"));
 
@@ -327,9 +327,9 @@ mod tests {
         Store::open(root.join("mathew")).unwrap();
         let member = Member { name: "mathew".into(), root: root.join("mathew"), is_me: false };
 
-        // Handing something to Mathew that is ultimately for Vernon.
-        let task = assign(&member, "chase the invoice @vernon", "max", "2026-08-28").unwrap();
-        assert_eq!(task.assignee.as_deref(), Some("vernon"), "the line wins");
+        // Handing something to Mathew that is ultimately for Sam.
+        let task = assign(&member, "chase the invoice @sam", "max", "2026-08-28").unwrap();
+        assert_eq!(task.assignee.as_deref(), Some("sam"), "the line wins");
         assert_eq!(task.assigned_by.as_deref(), Some("max"));
     }
 

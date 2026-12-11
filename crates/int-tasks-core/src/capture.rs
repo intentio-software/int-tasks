@@ -5,11 +5,11 @@
 //! already write by hand is treated as input:
 //!
 //! ```text
-//! (stm) [chore] clean up the login page @vernon due:tomorrow i:8 e:3
+//! (acme) [chore] clean up the login page @sam due:tomorrow i:8 e:3
 //! ```
 //!
-//! becomes the title `clean up the login page`, filed under project `stm`,
-//! tagged `chore`, owned by `vernon`, due tomorrow, impact 8, effort 3. Every
+//! becomes the title `clean up the login page`, filed under project `acme`,
+//! tagged `chore`, owned by `sam`, due tomorrow, impact 8, effort 3. Every
 //! marker is optional.
 //!
 //! Trailing markers are `@owner`, `due:`, `impact:` (or `i:`) and `effort:`
@@ -246,11 +246,11 @@ mod tests {
 
     #[test]
     fn the_whole_convention_reads_as_one_line() {
-        let captured = parse("(stm) [chore] clean up the login page @vernon due:2026-09-01");
+        let captured = parse("(acme) [chore] clean up the login page @sam due:2026-09-01");
         assert_eq!(captured.title, "clean up the login page");
-        assert_eq!(captured.project.as_deref(), Some("stm"));
+        assert_eq!(captured.project.as_deref(), Some("acme"));
         assert_eq!(captured.tags, vec!["chore"]);
-        assert_eq!(captured.owner.as_deref(), Some("vernon"));
+        assert_eq!(captured.owner.as_deref(), Some("sam"));
         assert_eq!(captured.due.as_deref(), Some("2026-09-01"));
     }
 
@@ -264,9 +264,9 @@ mod tests {
 
     #[test]
     fn either_trailing_marker_is_optional() {
-        let owned = parse("review the contract @vernon");
+        let owned = parse("review the contract @sam");
         assert_eq!(owned.title, "review the contract");
-        assert_eq!(owned.owner.as_deref(), Some("vernon"));
+        assert_eq!(owned.owner.as_deref(), Some("sam"));
         assert_eq!(owned.due, None);
 
         let dated = parse("review the contract due:2026-09-01");
@@ -289,11 +289,11 @@ mod tests {
 
     #[test]
     fn the_whole_line_reads_together() {
-        let c = parse("(stm) [chore] clean up the login page @vernon due:tomorrow i:8 e:3");
+        let c = parse("(acme) [chore] clean up the login page @sam due:tomorrow i:8 e:3");
         assert_eq!(c.title, "clean up the login page");
-        assert_eq!(c.project.as_deref(), Some("stm"));
+        assert_eq!(c.project.as_deref(), Some("acme"));
         assert_eq!(c.tags, vec!["chore"]);
-        assert_eq!(c.owner.as_deref(), Some("vernon"));
+        assert_eq!(c.owner.as_deref(), Some("sam"));
         assert_eq!(c.due.as_deref(), Some("tomorrow"));
         assert_eq!((c.impact, c.effort), (Some(8), Some(3)));
     }
@@ -338,8 +338,8 @@ mod tests {
 
     #[test]
     fn a_trailing_address_is_not_mistaken_for_an_owner() {
-        let captured = parse("chase the invoice with accounts@acme.com");
-        assert_eq!(captured.title, "chase the invoice with accounts@acme.com");
+        let captured = parse("chase the invoice with accounts@beta.com");
+        assert_eq!(captured.title, "chase the invoice with accounts@beta.com");
         assert_eq!(captured.owner, None);
     }
 
@@ -358,30 +358,30 @@ mod tests {
     #[test]
     fn a_second_owner_stays_in_the_title() {
         // Same rule as a second project: a strange title beats a lost word.
-        let captured = parse("pair on the migration @max @vernon");
-        assert_eq!(captured.owner.as_deref(), Some("vernon"));
+        let captured = parse("pair on the migration @max @sam");
+        assert_eq!(captured.owner.as_deref(), Some("sam"));
         assert_eq!(captured.title, "pair on the migration @max");
     }
 
     #[test]
     fn a_line_of_nothing_but_markers_is_kept_as_typed() {
-        let captured = parse("(stm) @vernon due:2026-09-01");
-        assert_eq!(captured.title, "(stm) @vernon due:2026-09-01");
+        let captured = parse("(acme) @sam due:2026-09-01");
+        assert_eq!(captured.title, "(acme) @sam due:2026-09-01");
         assert_eq!(captured.owner, None);
         assert_eq!(captured.due, None);
     }
 
     #[test]
     fn an_owner_may_be_written_however_the_team_writes_names() {
-        let captured = parse("draft the SOW @Vernon.vd");
-        assert_eq!(captured.owner.as_deref(), Some("Vernon.vd"));
+        let captured = parse("draft the SOW @Sam.vd");
+        assert_eq!(captured.owner.as_deref(), Some("Sam.vd"));
     }
 
     #[test]
     fn the_convention_is_read_in_full() {
-        let (title, project, tags) = parsed("(stm) [chore] clean up the front end login page");
+        let (title, project, tags) = parsed("(acme) [chore] clean up the front end login page");
         assert_eq!(title, "clean up the front end login page");
-        assert_eq!(project.as_deref(), Some("stm"));
+        assert_eq!(project.as_deref(), Some("acme"));
         assert_eq!(tags, vec!["chore"]);
     }
 
@@ -413,39 +413,39 @@ mod tests {
 
     #[test]
     fn either_order_works() {
-        let (title, project, tags) = parsed("[bug] (acme) the export hangs");
+        let (title, project, tags) = parsed("[bug] (beta) the export hangs");
         assert_eq!(title, "the export hangs");
-        assert_eq!(project.as_deref(), Some("acme"));
+        assert_eq!(project.as_deref(), Some("beta"));
         assert_eq!(tags, vec!["bug"]);
     }
 
     #[test]
     fn each_marker_is_optional() {
-        assert_eq!(parsed("(stm) ship it"), ("ship it".into(), Some("stm".into()), vec![]));
+        assert_eq!(parsed("(acme) ship it"), ("ship it".into(), Some("acme".into()), vec![]));
         assert_eq!(parsed("[chore] ship it"), ("ship it".into(), None, vec!["chore".to_string()]));
         assert_eq!(parsed("ship it"), ("ship it".into(), None, vec![]));
     }
 
     #[test]
     fn several_tags_are_all_kept() {
-        let (title, _, tags) = parsed("(stm) [chore] [urgent] rotate the keys");
+        let (title, _, tags) = parsed("(acme) [chore] [urgent] rotate the keys");
         assert_eq!(title, "rotate the keys");
         assert_eq!(tags, vec!["chore", "urgent"]);
     }
 
     #[test]
     fn spacing_is_not_required() {
-        let (title, project, tags) = parsed("(stm)[chore]clean up");
+        let (title, project, tags) = parsed("(acme)[chore]clean up");
         assert_eq!(title, "clean up");
-        assert_eq!(project.as_deref(), Some("stm"));
+        assert_eq!(project.as_deref(), Some("acme"));
         assert_eq!(tags, vec!["chore"]);
     }
 
     #[test]
     fn markers_are_only_read_at_the_start() {
         // Mid-sentence brackets are prose and must survive untouched.
-        let (title, project, tags) = parsed("explain the (stm) rollout [later]");
-        assert_eq!(title, "explain the (stm) rollout [later]");
+        let (title, project, tags) = parsed("explain the (acme) rollout [later]");
+        assert_eq!(title, "explain the (acme) rollout [later]");
         assert_eq!(project, None);
         assert!(tags.is_empty());
     }
@@ -459,24 +459,24 @@ mod tests {
 
     #[test]
     fn an_unclosed_bracket_is_left_alone() {
-        let (title, project, _) = parsed("(stm clean up the login page");
-        assert_eq!(title, "(stm clean up the login page");
+        let (title, project, _) = parsed("(acme clean up the login page");
+        assert_eq!(title, "(acme clean up the login page");
         assert_eq!(project, None);
     }
 
     #[test]
     fn a_second_project_stays_in_the_title() {
         // Better a strange title than a quietly discarded word.
-        let (title, project, _) = parsed("(stm) (acme) shared migration");
-        assert_eq!(project.as_deref(), Some("stm"));
-        assert_eq!(title, "(acme) shared migration");
+        let (title, project, _) = parsed("(acme) (beta) shared migration");
+        assert_eq!(project.as_deref(), Some("acme"));
+        assert_eq!(title, "(beta) shared migration");
     }
 
     #[test]
     fn markers_alone_are_kept_as_the_title() {
         // There would otherwise be nothing to identify the task by.
-        let (title, project, tags) = parsed("(stm) [chore]");
-        assert_eq!(title, "(stm) [chore]");
+        let (title, project, tags) = parsed("(acme) [chore]");
+        assert_eq!(title, "(acme) [chore]");
         assert_eq!(project, None);
         assert!(tags.is_empty());
     }
